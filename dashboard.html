@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>pomotrack</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect x='8' y='8' width='48' height='48' rx='10' fill='%231a1a1a'/><rect x='18' y='38' width='6' height='14' rx='1' fill='%23c084fc' opacity='.9'/><rect x='27' y='28' width='6' height='24' rx='1' fill='%23c084fc' opacity='.6'/><rect x='36' y='20' width='6' height='32' rx='1' fill='%23c084fc' opacity='.35'/><circle cx='21' cy='34' r='2' fill='%23c084fc'/><circle cx='30' cy='24' r='2' fill='%23c084fc'/><circle cx='39' cy='17' r='2' fill='%23c084fc'/></svg>">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/vis-timeline@latest/standalone/umd/vis-timeline-graph2d.min.js"></script>
+  <link href="https://unpkg.com/vis-timeline@latest/styles/vis-timeline-graph2d.min.css" rel="stylesheet" type="text/css" />
+  <link rel="stylesheet" href="/assets/style.css">
+
+</head>
+<body>
+<div class="shell">
+
+<nav class="rail">
+  <div class="rail-logo">
+    <div class="mark">
+      <svg width="18" height="18" viewBox="0 0 64 64" fill="none" style="vertical-align:middle;margin-right:4px">
+        <rect x="8" y="8" width="48" height="48" rx="10" fill="#1a1a1a" stroke="#2a2a2a" stroke-width="1"/>
+        <rect x="18" y="38" width="6" height="14" rx="1" fill="#c084fc" opacity=".9"/>
+        <rect x="27" y="28" width="6" height="24" rx="1" fill="#c084fc" opacity=".6"/>
+        <rect x="36" y="20" width="6" height="32" rx="1" fill="#c084fc" opacity=".35"/>
+        <circle cx="21" cy="34" r="2" fill="#c084fc"/>
+        <circle cx="30" cy="24" r="2" fill="#c084fc"/>
+        <circle cx="39" cy="17" r="2" fill="#c084fc"/>
+      </svg>
+      insight
+    </div>
+    <div class="name"><b>pomo</b>track</div>
+  </div>
+  <div class="rail-nav">
+    <button class="rn on" onclick="gv(this,'tl')"><span class="dot"></span>timeline</button>
+    <button class="rn" onclick="gv(this,'dy')"><span class="dot"></span>days</button>
+    <button class="rn" onclick="gv(this,'an')"><span class="dot"></span>analysis</button>
+    <button class="rn" onclick="gv(this,'wk')"><span class="dot"></span>week / month</button>
+    <button class="rn" style="margin-top:12px" onclick="gv(this,'pm')"><span class="dot"></span>pomodoro</button>
+    <button class="rn" onclick="gv(this,'st')"><span class="dot"></span>settings</button>
+  </div>
+  <div class="rail-foot">
+    <div class="live-row"><span class="live-dot"></span>tracking</div>
+    <div class="live-sub">hyprland &middot; port 5601</div>
+  </div>
+</nav>
+
+<div class="body">
+  <div class="bar">
+    <span class="bar-path">~/insight / <b id="pg-label">timeline</b></span>
+    <div class="bar-spacer"></div>
+    <div class="bar-seg" id="rg">
+      <button class="bsb on" data-range="today" onclick="sr(this)">today</button>
+      <button class="bsb" data-range="week" onclick="sr(this)">week</button>
+      <button class="bsb" data-range="month" onclick="sr(this)">month</button>
+      <button class="bsb" data-range="all" onclick="sr(this)">all</button>
+    </div>
+    <button class="bar-btn on" id="ab" onclick="ta()">auto on</button>
+    <button class="bar-btn" onclick="fl()">refresh</button>
+    <button class="bar-btn" id="theme-btn" onclick="toggleTheme()">light</button>
+  </div>
+
+  <div class="page">
+
+    <div class="stats-row" id="sc">
+      <div class="stat"><div class="stat-k">active time</div><div class="stat-v" id="s-time">&mdash;</div><div class="stat-hint" id="s-time-hint">&nbsp;</div></div>
+      <div class="stat"><div class="stat-k">activity</div><div class="stat-v" id="s-activity">&mdash;</div><div class="stat-hint" id="s-activity-hint">&nbsp;</div></div>
+      <div class="stat"><div class="stat-k">top app</div><div class="stat-v" id="s-topapp">&mdash;</div><div class="stat-hint" id="s-topapp-hint">&nbsp;</div></div>
+    </div>
+
+    <div class="view on" id="v-tl">
+      <div class="sect">
+        <div class="sect-head">
+          <span class="sect-title">activity &middot; timeline</span>
+          <span class="sect-meta" id="tl-meta">&mdash;</span>
+        </div>
+        <div class="frame" style="padding:0">
+          <div id="viz" style="min-height:360px"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="view" id="v-dy">
+      <div class="sect">
+        <div class="sect-head" style="flex-wrap:wrap;gap:8px">
+          <div style="display:flex;align-items:center;gap:12px">
+            <span class="sect-title">calendar heatmap</span>
+            <span class="sect-meta" id="dy-meta">&mdash;</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <div class="bar-seg" id="cal-mode-toggle">
+              <button class="bsb on" data-cal-mode="month" onclick="calSetMode('month')">month</button>
+              <button class="bsb" data-cal-mode="week" onclick="calSetMode('week')">week</button>
+            </div>
+            <button class="bar-btn" onclick="calNav(-1)">&larr;</button>
+            <span style="font-size:12px;color:var(--text-hi);min-width:130px;text-align:center;letter-spacing:.5px" id="cal-title">---</span>
+            <button class="bar-btn" onclick="calNav(1)">&rarr;</button>
+            <button class="bar-btn" onclick="calGoToday()">today</button>
+          </div>
+        </div>
+        <div class="frame">
+          <div id="viz-dy" style="padding:12px;min-height:300px;user-select:none"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="view" id="v-an">
+      <div class="sect">
+        <div class="sect-head"><span class="sect-title">distribution</span></div>
+        <div class="two-col" style="margin-bottom:12px">
+          <div class="frame"><div class="frame-inner"><div class="chart-wrap"><canvas id="pcAll"></canvas></div></div></div>
+          <div class="frame"><div class="frame-inner"><div class="chart-wrap"><canvas id="pcBrowser"></canvas></div></div></div>
+        </div>
+      </div>
+      <div class="sect">
+        <div class="sect-head"><span class="sect-title">apps &middot; by duration</span></div>
+        <div class="frame"><div class="frame-inner">
+          <table class="app-list" id="app-table"><tr><td class="empty-frame" colspan="4">no data</td></tr></table>
+        </div></div>
+      </div>
+      <div class="sect">
+        <div class="sect-head"><span class="sect-title">browser &middot; by page</span></div>
+        <div class="frame"><div class="frame-inner">
+          <table class="app-list" id="web-table"><tr><td class="empty-frame" colspan="4">no data</td></tr></table>
+        </div></div>
+      </div>
+      <div class="sect">
+        <div class="sect-head"><span class="sect-title">flow state &middot; uninterrupted streaks &gt;20min</span></div>
+        <div class="frame"><div class="frame-inner">
+          <table class="app-list" id="flow-table"><tr><td class="empty-frame" colspan="4">no data</td></tr></table>
+        </div></div>
+      </div>
+      <div class="sect">
+        <div class="sect-head"><span class="sect-title">hourly activity</span></div>
+        <div class="frame"><div class="frame-inner"><div class="chart-wrap" style="height:140px"><canvas id="hourlyChart"></canvas></div></div></div>
+      </div>
+    </div>
+
+    <div class="view" id="v-wk">
+      <div class="sect">
+        <div class="sect-head"><span class="sect-title">daily hours</span></div>
+        <div class="frame"><div class="frame-inner"><div class="chart-wrap" style="height:160px"><canvas id="trendChart"></canvas></div></div></div>
+      </div>
+      <div class="sect">
+        <div class="sect-head"><span class="sect-title">top apps this period</span></div>
+        <div class="frame"><div class="frame-inner">
+          <table class="app-list" id="wk-app-table"><tr><td class="empty-frame" colspan="4">no data</td></tr></table>
+        </div></div>
+      </div>
+    </div>
+
+    <div class="view" id="v-pm">
+      <div class="float-card">
+        <div class="float-card-head">
+          <span class="sect-title">pomodoro</span>
+          <div class="float-card-actions">
+            <span class="float-pm-status" id="pm-fl-status">idle</span>
+            <button class="fc-btn" id="pm-gear" onclick="togglePmSettings()" title="settings">&#9881;</button>
+          </div>
+        </div>
+
+        <div class="float-card-body">
+          <!-- Clock -->
+          <div class="float-clock-wrap">
+            <div class="float-clock-ring">
+              <canvas id="pm-clock" width="140" height="140"></canvas>
+              <div class="float-clock-txt">
+                <div class="float-clock-time" id="pm-time">25:00</div>
+                <div class="float-clock-label" id="pm-state">idle</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Controls -->
+          <div class="float-controls">
+            <div class="float-controls-row">
+              <input id="pm-minutes" type="number" value="25" min="1" max="120">
+              <span class="fc-label">min</span>
+              <button class="fc-btn fc-btn-primary" onclick="pmStart()">start</button>
+              <button class="fc-btn" onclick="pmStop()">stop</button>
+            </div>
+            <div class="float-controls-row" id="pm-settings" style="display:none">
+              <div class="fc-settings-grid">
+                <label>focus <input type="number" value="25" min="1" max="120" class="fc-inp" onchange="pmSetDefault(this.value)"></label>
+                <label>break <input type="number" value="5" min="1" max="30" class="fc-inp"></label>
+                <label>warn <input type="number" value="120" min="0" max="300" step="10" class="fc-inp"></label>
+              </div>
+              <span class="fc-hint">deepwork = no time limit</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Session history -->
+        <details class="float-details">
+          <summary class="float-summary">session history <span id="pm-history-count"></span></summary>
+          <div class="float-details-body">
+            <table class="app-list" id="pm-history"><tr><td class="empty-frame" colspan="4">no data</td></tr></table>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <div class="view" id="v-st">
+      <div class="sect">
+        <div class="sect-head"><span class="sect-title">afk history <span style="color:#555;font-weight:400">today</span></span></div>
+        <div class="frame"><div class="frame-inner">
+          <div id="st-afk-log" style="font-size:11px;color:#888;max-height:120px;overflow-y:auto">loading...</div>
+        </div></div>
+      </div>
+      <div class="sect">
+        <div class="sect-head"><span class="sect-title">context notes</span></div>
+        <div class="frame"><div class="frame-inner">
+          <div style="display:flex;gap:8px;margin-bottom:10px">
+            <input id="st-note-input" type="text" placeholder="Ghi note context..." style="flex:1;padding:6px 10px;background:#222;border:1px solid #444;border-radius:3px;color:#ccc;font-family:inherit;font-size:12px">
+            <button class="bar-btn" onclick="addNote()">note</button>
+          </div>
+          <div id="st-notes" style="font-size:11px;color:#888;max-height:200px;overflow-y:auto">loading...</div>
+        </div></div>
+      </div>
+      <div class="sect">
+        <div class="sect-head"><span class="sect-title">categories</span></div>
+        <div class="frame"><div class="frame-inner">
+          <p style="color:#888;font-size:11px;margin-bottom:12px">Phan loai app thanh productive / distracting. App class duoc uu tien, title regex la fallback.</p>
+          <div style="display:flex;gap:20px;flex-wrap:wrap">
+            <div style="flex:1;min-width:200px">
+              <div style="font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#4ade80;margin-bottom:6px">productive apps</div>
+              <div id="st-prod-apps" style="font-size:11px;color:#888;margin-bottom:10px">loading...</div>
+              <div style="font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#4ade80;margin-bottom:6px">productive keywords</div>
+              <div id="st-prod-kw" style="font-size:11px;color:#888;margin-bottom:10px"></div>
+            </div>
+            <div style="flex:1;min-width:200px">
+              <div style="font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#f87171;margin-bottom:6px">distracting apps</div>
+              <div id="st-dist-apps" style="font-size:11px;color:#888;margin-bottom:10px">loading...</div>
+              <div style="font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#f87171;margin-bottom:6px">distracting keywords</div>
+              <div id="st-dist-kw" style="font-size:11px;color:#888;margin-bottom:10px"></div>
+            </div>
+          </div>
+          <div style="margin-top:14px;padding-top:14px;border-top:1px solid #222;display:flex;gap:8px;align-items:center">
+            <span style="color:#555;font-size:11px">Chinh sua <code style="color:#888">config/categories.json</code> tren disk, roi bam:</span>
+            <button class="bar-btn" onclick="loadSettings()">reload</button>
+            <span id="st-msg" style="color:#555;font-size:11px"></span>
+          </div>
+        </div></div>
+      </div>
+      <div class="sect">
+        <div class="sect-head"><span class="sect-title">tracker stats</span></div>
+        <div class="frame"><div class="frame-inner">
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;font-size:11px;color:#888">
+            <div><span style="color:#555">events today:</span> <span id="st-events">-</span></div>
+            <div><span style="color:#555">poll rate:</span> 2s</div>
+            <div><span style="color:#555">api port:</span> 5601</div>
+            <div><span style="color:#555">tracking:</span> <span id="st-tracking" style="color:#4ade80">active</span></div>
+            <div><span style="color:#555">afk:</span> <span id="st-afk" style="color:#888">-</span></div>
+          </div>
+        </div></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<script src="/assets/app.js"></script>
+
+</body>
+</html>

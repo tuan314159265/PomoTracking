@@ -1,0 +1,22 @@
+# PomoTrack settings
+# Moi truong: tuan@arch, Hyprland, Wayland
+
+[tracker]
+poll_time = 2          # giay
+pulse_time = 5         # merge window_logs trong bao nhieu giay
+api_port = 5601
+afk_timeout = 120      # giay khong active -> AFK
+
+[pomodoro]
+default_mode = "focus"     # focus | deepwork
+grace_seconds = 60         # buffer truoc khi auto-stop
+warn_cooldown_seconds = 30  # khong spam notify
+break_minutes = 5          # break tu dong sau completed session
+
+[notifications]
+warn_urgency = "normal"
+stop_urgency = "critical"
+icon_warn = "dialog-warning"
+icon_stop = "dialog-error"
+icon_info = "/home/tuan/Documents/Project/PomodoroTracking/assets/icon.png"
+icon_timer = "alarm-clock"

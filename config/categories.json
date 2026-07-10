@@ -1,0 +1,16 @@
+{
+  "productive": {
+    "apps": ["kitty", "foot", "nvim", "code", "obsidian"],
+    "title_keywords": ["github", "stackoverflow", "docs.", "localhost"]
+  },
+  "distracting": {
+    "apps": ["discord", "telegram-desktop", "steam", "steamwebhelper", "twitch"],
+    "title_keywords": [
+      "facebook", "messenger",
+      "youtube", "netflix",
+      "twitter", "reddit", "tiktok", "instagram",
+      "twitch", "9gag",
+      "đọc truyện", "truyện chữ", "chapter", "chương"
+    ]
+  }
+}
